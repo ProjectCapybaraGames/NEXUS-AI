@@ -1,0 +1,17 @@
+{
+  "name": "nexus-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "train": "node --max-old-space-size=1024 train-transformer.js",
+    "configs": "node generate-configs.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0"
+  }
+}

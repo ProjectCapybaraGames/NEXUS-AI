@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <title>Nexus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Nexus home"><span class="brand-mark">N</span><span>Nexus</span></a>
+      <button class="new-chat-button" id="new-chat" type="button"><span>＋</span> New chat</button>
+      <button class="sidebar-action models-nav" id="models-open-sidebar" type="button"><span>◈</span> Models</button>
+      <div id="google-signin" class="google-signin"></div>
+      <div class="signed-in" id="signed-in" hidden></div>
+      <div class="chat-list-title">Recent chats</div>
+      <label class="chat-search-wrap"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="Search chats · Ctrl K" aria-label="Search saved chats"></label>
+      <nav class="chat-list" id="chat-list" aria-label="Saved chats"></nav>
+      <div class="sidebar-bottom">
+        <button class="sidebar-action" id="image-open" type="button" disabled><span>▧</span> Make an image</button>
+        <button class="sidebar-action" id="settings-open" type="button"><span>⚙</span> Account &amp; settings</button>
+        <p class="save-note" id="save-note">Sign in to save chats on this device.</p>
+      </div>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="mobile-menu" type="button" aria-label="Open sidebar">☰</button>
+        <button class="header-model" id="models-open" type="button"><span id="current-model-label">Nexus 1.0</span><span aria-hidden="true">⌄</span></button>
+        <span class="status"><span class="status-dot"></span> Local model</span>
+      </header>
+
+      <section class="chat-panel" aria-label="Nexus chat">
+        <div class="welcome" id="welcome">
+          <div class="hero-mark" aria-hidden="true">N</div>
+          <h1>What can I help with?</h1>
+          <p class="welcome-copy">Chat, write code, create an image with <code>/Image:</code> (type <code>/Image</code> to pick a size, from <code>/ImageVL</code> up to <code>/ImageUR</code>; add <code>Interactive</code> at the end to click around in it), or make an instrumental WAV with <code>/Song:</code>. Check Nexus’s answers and generated work.</p>
+          <div class="suggestions" aria-label="Try asking">
+            <button class="suggestion" type="button">Help me brainstorm an idea</button>
+            <button class="suggestion" type="button">Explain something simply</button>
+            <button class="suggestion" type="button">Help me plan a project</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite" aria-label="Conversation"></div>
+
+        <form class="composer" id="chat-form">
+          <div class="image-menu" id="image-menu" role="listbox" aria-label="Image types" hidden></div>
+          <label class="visually-hidden" for="prompt">Message Nexus</label>
+          <textarea id="prompt" name="prompt" rows="1" placeholder="Message Nexus" maxlength="2000" required></textarea>
+          <button class="send-button" id="send-button" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></button>
+          <div class="attachment" id="attachment" hidden></div>
+          <div class="composer-tools">
+            <label class="upload-button" for="file-input">＋ Attach</label>
+            <input id="file-input" type="file" accept=".txt,.md,.js,.mjs,.cjs,.html,.css,.json,.lua,.py,.ts,.tsx,.jsx,.csv,.xml,.yml,.yaml,.toml,.ini,.log,image/*" multiple>
+            <details class="file-tools">
+              <summary>File tools</summary>
+              <div class="file-tools-menu">
+                <input id="filename" class="filename-input" value="nexus-output.js" aria-label="Generated file name" maxlength="80">
+                <button id="generate-file" class="upload-button" type="button">Generate file</button>
+              </div>
+            </details>
+            <span class="composer-note">Ask Nexus anything</span>
+          </div>
+        </form>
+
+        <section class="dev-panel" id="dev-panel" aria-label="Training and test controls" hidden>
+          <div class="dev-controls" id="train-controls" hidden>
+            <label>Learning source<select id="training-source-mode">
+              <option value="auto">Auto website</option>
+              <option value="website">Website trainer</option>
+              <option value="list">Websites from file trainer</option>
+              <option value="feedback">Feedback Train</option>
+              <option value="file">Learn From File</option>
+              <option value="approved">Train approved data</option>
+            </select></label>
+            <label>Train size<select id="train-level"></select></label>
+            <label>Amount (1–50)<input id="train-times" class="amount-input" type="number" min="1" max="50" step="1" value="1"></label>
+            <label id="train-epochs-label">Epochs<input id="train-epochs" class="amount-input" type="number" min="1" max="20" step="1" value="1"></label>
+            <span class="token-readout"><span id="train-target-label">Training token target</span>: <strong id="train-token-amount">1,024</strong></span>
+            <button id="run-training" class="upload-button" type="button">Train</button>
+            <div class="modality-training" id="website-trainer-fields" hidden>
+              <label>Website trainer, enter website here:<input id="training-website-url" type="url" maxlength="2000" placeholder="https://example.org/learning-page"></label>
+            </div>
+            <div class="modality-training" id="auto-trainer-fields">
+              <label>Optional search topic<input id="training-search-query" maxlength="300" placeholder="English grammar, JavaScript, or file formats"></label>
+            </div>
+            <div class="modality-training" id="learn-file-fields" hidden>
+              <label>File type<input id="learn-file-category" value="Talking" readonly></label>
+              <input id="learn-file-input" type="file" accept=".txt,.md,.csv,.json,.js,.mjs,.cjs,.lua,.py,.html,.css,.ts,.tsx,.jsx,.xml,.yml,.yaml,.toml,.ini,.log" hidden>
+              <button id="choose-learn-file" class="upload-button" type="button">Choose a file (up to 1 MB)</button>
+            </div>
+            <div class="modality-training" id="feedback-training-fields" hidden>
+              <label>Prompt to correct<input id="feedback-prompt" maxlength="3000" placeholder="Ask Nexus a question or give it an instruction"></label>
+              <button id="get-feedback-answer" class="upload-button" type="button">Show Nexus’s answer</button>
+              <label>Nexus’s answer<textarea id="feedback-generated" rows="3" readonly></textarea></label>
+              <label>Your corrected answer<textarea id="feedback-corrected" rows="4" maxlength="5000" placeholder="Write the answer you want Nexus to learn from"></textarea></label>
+              <button id="save-feedback-answer" class="upload-button" type="button">Save reviewed answer</button>
+            </div>
+            <p class="dev-hint" id="website-training-status" role="status">Auto website searches the web for a fresh public page. New text waits for your review.</p>
+            <p class="dev-hint" id="training-help">Sources are checked for useful text, duplicates, and size, then held for your approval. Nothing updates model weights until you approve it and run training.</p>
+            <button id="refresh-learning-review" class="upload-button" type="button">Show pending review items</button>
+            <div id="learning-review" class="learning-review" aria-live="polite"></div>
+            <div class="modality-training" id="modality-training" hidden>
+              <label>What do these files show or sound like?<input id="asset-label" maxlength="240" placeholder="e.g. sunny ocean landscape, calm piano"></label>
+              <input id="asset-training-input" type="file" multiple hidden>
+              <button id="choose-training-assets" class="upload-button" type="button">Choose training files</button>
+              <button id="train-image-model" class="upload-button" type="button" hidden>Train image model from saved references</button>
+              <div class="online-image-train" id="online-image-train" hidden>
+                <label>Online Train: what should Nexus learn to draw?<input id="online-image-query" maxlength="120" placeholder="e.g. red fox, sailboat at sunset"></label>
+                <label>Training amount<select id="online-image-level"><option value="Low">Low · 5 images</option><option value="Medium">Medium · 10 images</option><option value="Long">Long · 15 images</option><option value="High">High · 25 images</option></select></label>
+                <label class="inline-check"><input id="online-image-autotrain" type="checkbox" checked> Train the image model when the images are saved</label>
+                <button id="run-online-image-train" class="upload-button" type="button">Online Train</button>
+              </div>
+              <p id="asset-training-status" class="dev-hint" role="status">Save labeled image references, then use Train image model to teach Nexus their geometry. Training starts only when you press that button.</p>
+            </div>
+          </div>
+          <div class="dev-controls" id="test-controls" hidden>
+            <label>Test size<select id="test-level"></select></label>
+            <label>Amount (1–50)<input id="test-times" class="amount-input" type="number" min="1" max="50" step="1" value="1"></label>
+            <label>Evaluation epochs<input id="test-epochs" class="amount-input" type="number" min="1" max="20" step="1" value="1"></label>
+            <span class="token-readout"><span id="test-target-label">Generation token budget</span>: <strong id="test-token-amount">128</strong></span>
+            <span id="test-mode-label">Test mode ready</span>
+            <button id="run-test" class="upload-button" type="button">Test prompt</button>
+            <div class="bridge-quiz" id="bridge-quiz" hidden aria-live="polite"></div>
+          </div>
+          <p class="dev-hint" id="training-status" role="status"></p>
+          <p class="dev-hint">Higher token counts can take longer. Test scores are estimates, not correctness checks.</p>
+          <div id="test-results" class="test-results" aria-live="polite"></div>
+        </section>
+      </section>
+      <footer>Nexus can make mistakes. Review generated code before running it.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="models-modal" hidden>
+    <section class="modal models-modal" role="dialog" aria-modal="true" aria-labelledby="models-title">
+      <button class="modal-close" type="button" data-close="models-modal" aria-label="Close models">×</button>
+      <p class="models-eyebrow">NEXUS MODELS</p>
+      <h2 id="models-title">Choose a model</h2>
+      <p class="modal-note">Choose a local model path. Nexus 1.1 adds semantic retrieval and improved decoding; Nexus Code writes code and explains it in plain language.</p>
+      <div class="model-cards">
+        <button class="model-card" type="button" data-model="Nexus 1.0" aria-pressed="false">
+          <span class="model-card-icon">N</span><span class="model-card-copy"><strong>Nexus 1.0</strong><small>One answer from the active local checkpoint.</small></span><span class="model-card-check">✓</span>
+        </button>
+        <button class="model-card" type="button" data-model="Nexus 1.1" aria-pressed="false">
+          <span class="model-card-icon">1.1</span><span class="model-card-copy"><strong>Nexus 1.1</strong><small>8 Transformer layers, 4 attention heads, 128-wide hidden vectors, up to 2,500 tokens of context.</small></span><span class="model-card-check">✓</span>
+        </button>
+        <button class="model-card" type="button" data-model="Nexus Minis" aria-pressed="false">
+          <span class="mini-card-icons" aria-hidden="true"><i></i><i></i><i></i></span><span class="model-card-copy"><strong>Nexus Minis</strong><small>Ten varied drafts scored for fit, clarity, grammar, source support, and agreement.</small></span><span class="model-card-check">✓</span>
+        </button>
+        <button class="model-card" type="button" data-model="Nexus Code" aria-pressed="false">
+          <span class="model-card-icon code-model-icon">&lt;/&gt;</span><span class="model-card-copy"><strong>Nexus Code</strong><small>Writes scripts when asked and explains coding questions in plain language.</small></span><span class="model-card-check">✓</span>
+        </button>
+      </div>
+      <div id="code-effort-panel" class="code-effort-panel" hidden>
+        <label for="code-effort">Code effort</label>
+        <select id="code-effort"><option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option><option value="Ultra">Ultra</option></select>
+        <p class="modal-note">Low rereads and revises one draft. Medium revises several drafts and compares them. High adds a final reread; Ultra adds two more. Nexus checks are estimates, not proof of correctness.</p>
+        <button type="button" id="use-code-model" class="upload-button">Use Nexus Code</button>
+      </div>
+      <p class="modal-note model-honesty">Nexus 1.1 uses eight compatible layers from the local checkpoint, with prompt-level memory and no word-pair bridge bias. Its weights were not newly trained. Mini candidates share the active checkpoint and vary decoding. Nexus Code uses the local scripting model and corpus.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button class="modal-close" type="button" data-close="settings-modal" aria-label="Close settings">×</button>
+      <h2 id="settings-title">Settings</h2>
+      <section class="settings-section" aria-labelledby="account-title"><h3 id="account-title">Account</h3><div id="account-settings"></div></section>
+      <section class="settings-section" aria-labelledby="usage-title">
+        <h3 id="usage-title">Nexus Code usage</h3>
+        <p class="modal-note">Plans unlock features: /ImageMX needs Pro, Max or Ultra; /ImageUR needs Ultra; /Song, Nexus Minis and Nexus Code need Pro, Max or Ultra. Usage limits apply only to Nexus Code. Plan prices are displayed for testing; all plans are free and no payments or payment details are collected or saved.</p>
+        <div id="code-usage-summary" class="usage-summary"></div>
+        <button id="upgrade-plan" class="upload-button" type="button" aria-expanded="false">Upgrade Plan</button>
+        <div id="plan-options" class="plan-options" hidden>
+          <article class="plan-card" data-plan-card="Free"><h4>Free</h4><p class="plan-price">Free</p><p>Images up to /ImageVHH (612×612) · no /Song, Nexus Minis or Nexus Code</p><button type="button" data-select-plan="Free">Use Free</button></article>
+          <article class="plan-card" data-plan-card="Pro"><h4>Pro</h4><p class="plan-price">$5/month <span>or $100 for 20 months</span></p><p>Adds /ImageMX (1224×1224), /Song, Nexus Minis and Nexus Code · 2× Code allowance · 2M tokens/month</p><button type="button" data-select-plan="Pro">Choose Pro</button></article>
+          <article class="plan-card" data-plan-card="Max"><h4>Max</h4><p class="plan-price">$10/month <span>or $200 for 20 months</span></p><p>Everything in Pro · 4× Nexus Code allowance · 4M tokens/month</p><button type="button" data-select-plan="Max">Choose Max</button></article>
+          <article class="plan-card" data-plan-card="Ultra"><h4>Ultra</h4><p class="plan-price">$15/month <span>or $300 for 20 months</span></p><p>Everything in Max plus /ImageUR (2448×2448), /ImageSHR (4896×4896) · 8× Nexus Code allowance · 8M tokens/month plus 5M bonus tokens each day</p><button type="button" data-select-plan="Ultra">Choose Ultra</button></article>
+        </div>
+        <p class="modal-note">Free for testing · Usage and plan choice are stored locally per account in this browser. Plan choice unlocks features and sets the Nexus Code allowance. No checkout or payment storage is connected.</p>
+      </section>
+      <section class="settings-section" aria-labelledby="appearance-title"><h3 id="appearance-title">Appearance</h3><label for="theme-select">Theme</label><select id="theme-select"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="system">Use device setting</option></select><p class="modal-note">Theme changes are saved in this browser.</p></section>
+      <section class="settings-section" aria-labelledby="personalization-title"><h3 id="personalization-title">Personalization</h3><label class="personality-label" for="personality">Nexus personality</label><p class="modal-note">Describe the tone you want Nexus to try.</p><textarea id="personality" rows="4" maxlength="500" placeholder="For example: friendly, concise, and curious"></textarea></section>
+      <section class="settings-section" aria-labelledby="memory-title"><h3 id="memory-title">Memory &amp; privacy</h3><label class="memory-toggle"><input id="memory-enabled" type="checkbox"> Use saved memory in future chats</label><p class="modal-note">Memory is separate from chat history and stays in this browser.</p><textarea id="memory-text" rows="3" maxlength="2000" placeholder="For example: I prefer short explanations and I am building a Roblox game."></textarea><button id="forget-memory" class="upload-button" type="button">Forget saved memory</button></section>
+      <button id="save-settings" class="primary-button" type="button">Save settings</button>
+      <section class="dev-console" aria-labelledby="plugins-title">
+        <h3 id="plugins-title">Plugins</h3>
+        <p class="modal-note">Connections are shown only when configured. Nexus does not currently have authenticated third-party plugins.</p>
+        <div class="brain-stats"><span class="brain-stat">Web search · Available (public search)</span><span class="brain-stat">GitHub · Not connected</span><span class="brain-stat">Google Drive · Not connected</span><span class="brain-stat">YouTube · Not connected</span></div>
+      </section>
+      <section class="dev-console" aria-labelledby="dev-console-title">
+        <h3 id="dev-console-title">Developer console</h3>
+        <p class="modal-note">Type <code>/Dev</code> in chat to open Settings and inspect the model.</p>
+        <label>Model view<select id="connection-domain"><option value="Talking">Talking Transformer</option><option value="Words">Words quiz</option><option value="Scripting">Scripting Transformer</option><option value="File">File Transformer</option><option value="Image">Images</option><option value="Sound">Sound</option><option value="Prompt">Prompt links</option></select></label>
+        <label>Map view<select id="brain-view"><option value="pipeline">Flat pipeline</option><option value="circle">Circle view</option><option value="square">Square view</option><option value="words">Words quiz links</option><option value="weights-2d">Transformer weights · 2D</option><option value="weights-3d">Transformer weights · 3D</option></select></label>
+        <label>Bridge detail<select id="bridge-detail"><option value="90">Top 90 words (fast)</option><option value="200">Top 200 words</option><option value="400">Top 400 words</option><option value="all">Every bridge (up to 20,000 links; slow)</option></select></label>
+        <button id="inspect-brain" class="upload-button" type="button">Refresh model map</button>
+        <p id="brain-status" class="modal-note" role="status">Open the map to inspect the local model.</p>
+        <div id="brain-stats" class="brain-stats"></div>
+        <pre id="pipeline-report" class="pipeline-report" hidden></pre>
+        <div class="bridge-map-controls" aria-label="Bridge map zoom controls"><button type="button" id="bridge-zoom-out" aria-label="Zoom out">−</button><button type="button" id="bridge-zoom-reset">Reset view</button><button type="button" id="bridge-zoom-in" aria-label="Zoom in">+</button></div>
+        <div id="brain-canvas" class="brain-canvas" role="img" aria-label="Nexus Neural Bridge map"></div>
+        <a id="download-brain-image" class="download-file" download="nexus-neural-bridges.svg" hidden>Download Neural Bridge image</a>
+        <p class="modal-note brain-disclaimer">Talking, Scripting, and File use Transformer generation. The Words quiz map is separate. Weight views show model parameters, not live attention.</p>
+      </section>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="image-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="image-title">
+      <button class="modal-close" type="button" data-close="image-modal" aria-label="Close image creator">×</button>
+      <h2 id="image-title">Make an image</h2>
+      <p class="modal-note">Makes a square PNG image at the size you pick. If you trained Nexus on image references, it paints square pixels that closely follow the closest caption match (nearly identical, not an exact copy); otherwise it paints a procedural scene. It is not a diffusion model.</p>
+      <p class="modal-note">Chat commands: <code>/Image: scene</code> or a size command such as <code>/ImageVL: scene</code>. Add <code>Interactive</code> at the end of the prompt to click regions of the picture. Start chess with <code>/Chess</code>.</p>
+      <label class="visually-hidden" for="image-prompt">Describe the image</label>
+      <textarea id="image-prompt" rows="3" placeholder="Describe a simple scene…"></textarea>
+      <label class="image-resolution-label">Resolution<select id="image-output-size">
+        <option value="VL">/ImageVL · 16 × 16</option>
+        <option value="L">/ImageL · 32 × 32</option>
+        <option value="M">/ImageM · 64 × 64</option>
+        <option value="H" selected>/ImageH · 128 × 128</option>
+        <option value="VH">/ImageVH · 256 × 256</option>
+        <option value="VHH">/ImageVHH · 612 × 612</option>
+        <option value="MX">/ImageMX · 1224 × 1224 · Pro+</option>
+        <option value="UR">/ImageUR · 2448 × 2448 · Ultra</option>
+        <option value="SHR">/ImageSHR · 4896 × 4896 · Ultra</option>
+      </select></label>
+      <label class="inline-check"><input id="image-interactive" type="checkbox"> Interactive (click regions of the image)</label>
+      <button id="make-image" class="primary-button" type="button">Create image</button>
+      <div id="image-result" class="image-result"></div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
